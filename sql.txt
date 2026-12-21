@@ -1,0 +1,25 @@
+Šaka: ate - prisijungimo laikrodukas (viršuje dešinėje, prie vardo)
+
+# --- A. VIENKARTINIS PARUOŠIMAS (Ubuntu, daroma tik pirmą kartą) ---
+# Paprasčiausia: make paketai   (jei nėra docker/php), tada   make paruosti
+# Jei docker reikalauja sudo - rašyk sudo prieš kiekvieną docker komandą.
+sudo apt update && sudo apt install -y docker.io php-cli php-mysql php-mbstring php-curl git
+docker run -d --name portalas-db --restart unless-stopped -e MARIADB_ROOT_PASSWORD=rootpw -p 127.0.0.1:3317:3306 -v portalas-db-data:/var/lib/mysql mariadb:11.4
+docker run -d --name mailpit --restart unless-stopped -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 axllent/mailpit
+git clone https://github.com/SteponasK/portalas-buriuotojams.git && cd portalas-buriuotojams
+# palaukti ~10 s, kol pasileis DB
+docker exec -i portalas-db mariadb -uroot -prootpw < db/portalas.sql
+docker exec portalas-db mariadb -uroot -prootpw -e "CREATE USER IF NOT EXISTS 'portalas'@'%' IDENTIFIED BY 'Portalas_2026!'; GRANT ALL ON portalas.* TO 'portalas'@'%'; UPDATE portalas.nustatymai SET reiksme='127.0.0.1' WHERE raktas='smtp_serveris';"
+
+# --- B. ŠIOS ŠAKOS PAKEITIMAI ---
+git fetch && git switch ate
+Šiai šakai DB keisti nereikia.
+
+# --- C. PALEIDIMAS ---
+make paleisti
+# arba: PORTALAS_DB_HOST="127.0.0.1;port=3317" php -S 127.0.0.1:8080
+# naršyklėje: http://localhost:8080   paštas: http://localhost:8025
+# prisijungimas: admin@portalas.lt / test1234
+
+# --- D. ATSTATYTI ŠVARIĄ DB (neprivaloma) ---
+make paruosti

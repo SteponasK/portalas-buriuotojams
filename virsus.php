@@ -18,6 +18,11 @@ if ($v) {
     }
 }
 $dabartinis = basename($_SERVER['SCRIPT_NAME']);
+// prisijungimo laikrodukas: kiek laiko vartotojas prisijungęs
+if ($v && empty($_SESSION['prisijungimo_laikas'])) {
+    $_SESSION['prisijungimo_laikas'] = time();
+}
+$prisijunges_sek = $v ? time() - $_SESSION['prisijungimo_laikas'] : 0;
 ?>
 <!DOCTYPE html>
 <html lang="lt">
@@ -44,7 +49,20 @@ $dabartinis = basename($_SERVER['SCRIPT_NAME']);
             <span class="navbar-text me-3">
                 <a href="profilis.php" class="text-white"><?= e($v['vardas']) ?></a>
                 (<?= ROLES[$v['role']] ?>)
+                <span class="ms-2" title="Kiek laiko esate prisijungę (min:s)">⏱ <span id="laikrodukas" data-sekundes="<?= $prisijunges_sek ?>">0:00</span></span>
             </span>
+            <script>
+                (function () {
+                    var l = document.getElementById('laikrodukas');
+                    var pradzia = Date.now() - l.dataset.sekundes * 1000;
+                    function rodyti() {
+                        var s = Math.floor((Date.now() - pradzia) / 1000);
+                        l.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+                    }
+                    rodyti();
+                    setInterval(rodyti, 1000);
+                })();
+            </script>
             <a class="btn btn-outline-light btn-sm" href="atsijungti.php">Atsijungti</a>
         <?php endif; ?>
     </div>

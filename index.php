@@ -26,6 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             session_regenerate_id(true);
             $_SESSION['vartotojo_id'] = $v['id'];
+            $_SESSION['prisijungimo_laikas'] = time();
             pranesimas('success', 'Sėkmingai prisijungėte. Sveiki, ' . $v['vardas'] . '!');
             nukreipti('zemelapis.php');
         }
